@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calendrier de l'Avent - Case N°2</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0c0918;
+            --bg-card: rgba(255, 255, 255, 0.06);
+            --gold: #e6c27a;
+            --gold-light: #f8e4b7;
+            --accent: #ff4d6d;
+            --neon-blue: #4cc9f0;
+            --text-main: #f8f9fa;
+            --text-muted: #b8b8c7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: radial-gradient(circle at top, #1d1433 0%, var(--bg-dark) 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Particules dorées */
+        .particles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            background: var(--gold);
+            border-radius: 50%;
+            opacity: 0.25;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 0.45; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* Écrans */
+        .screen {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 500px;
+            padding: 18px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            animation: fadeIn 0.5s ease forwards;
+        }
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .badge-day {
+            display: inline-block;
+            padding: 5px 14px;
+            border: 1px solid var(--gold);
+            border-radius: 50px;
+            color: var(--gold);
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+            background: rgba(230, 194, 122, 0.1);
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.35rem;
+            font-weight: 700;
+            line-height: 1.12;
+            color: var(--gold-light);
+            margin-bottom: 12px;
+        }
+
+        .intro-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px 18px;
+            margin-bottom: 22px;
+            width: 100%;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.35);
+        }
+
+        .intro-card p {
+            font-size: 0.9rem;
+            line-height: 1.55;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+        .intro-card p:last-child {
+            margin-bottom: 0;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        .info-pills {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+        .pill {
+            background: rgba(255,255,255,0.08);
+            padding: 5px 11px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            color: var(--gold-light);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold) 0%, #c89d4c 100%);
+            color: #141024;
+            border: none;
+            padding: 15px 30px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(230, 194, 122, 0.35);
+            transition: transform 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-primary:active {
+            transform: scale(0.96);
+        }
+
+        /* --- ÉCRAN 2 : JEU DE BOWLING 3D (CHACUN SON TOUR) --- */
+        #screen-game {
+            max-width: 470px;
+            padding: 10px 10px 14px;
+        }
+
+        .scoreboard {
+            width: 100%;
+            background: rgba(16, 12, 30, 0.94);
+            border: 1px solid rgba(230, 194, 122, 0.35);
+            border-radius: 16px;
+            padding: 9px;
+            margin-bottom: 7px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+        }
+
+        .player-strip {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 6px;
+            padding: 6px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1.5px solid transparent;
+            transition: all 0.25s ease;
+        }
+        .player-strip:last-child {
+            margin-bottom: 0;
+        }
+        .player-strip.active-turn {
+            border-color: var(--gold);
+            background: rgba(230, 194, 122, 0.11);
+            box-shadow: 0 0 14px rgba(230, 194, 122, 0.18);
+        }
+
+        .strip-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 4px;
+        }
+        .strip-name {
+            font-size: 0.76rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .strip-tag {
+            font-size: 0.6rem;
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.1);
+            color: var(--gold-light);
+        }
+        .strip-total {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        /* Tableau de score authentique bowling (5 manches) */
+        .bowling-table {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 3px;
+        }
+        .b-frame {
+            background: rgba(10, 8, 20, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .b-frame.active-frame {
+            border-color: var(--neon-blue);
+        }
+        .b-frame-head {
+            font-size: 0.54rem;
+            color: var(--text-muted);
+            background: rgba(255,255,255,0.04);
+            padding: 1px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .b-rolls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 16px;
+            font-size: 0.66rem;
+            font-weight: 700;
+        }
+        .b-rolls.last-frame {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+        .b-roll-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+        .b-roll-box.mark-box {
+            background: rgba(230, 194, 122, 0.16);
+            border-left: 1px solid rgba(255,255,255,0.12);
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            color: var(--gold-light);
+        }
+        .b-cum {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: #fff;
+            padding: 2px 0;
+            min-height: 16px;
+        }
+
+        .status-banner {
+            width: 100%;
+            min-height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--gold-light);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 4px 10px;
+            margin-bottom: 7px;
+        }
+
+        /* Piste 3D Perspective */
+        .lane-stage {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            height: 510px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1.5px solid rgba(230, 194, 122, 0.38);
+            box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+            touch-action: none;
+            background: #080612;
+        }
+
+        #bowling-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .lane-help {
+            margin-top: 7px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* --- ÉCRAN 3 : RÉCAPITULATIF DU MATCH --- */
+        .recap-header {
+            margin-bottom: 12px;
+        }
+        .recap-header h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.2rem;
+            color: var(--gold-light);
+            margin-bottom: 4px;
+        }
+
+        .recap-card {
+            width: 100%;
+            background: linear-gradient(155deg, rgba(32, 24, 58, 0.92) 0%, rgba(18, 13, 34, 0.96) 100%);
+            border: 1.5px solid rgba(230, 194, 122, 0.45);
+            border-radius: 20px;
+            padding: 16px 14px;
+            margin-bottom: 16px;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+        }
+
+        .winner-pill {
+            display: inline-block;
+            background: rgba(255, 77, 109, 0.22);
+            border: 1px solid var(--accent);
+            color: #ffccd5;
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+
+        .duel-scores {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .duel-person {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .duel-person .name {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .duel-person .pts {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: #fff;
+        }
+        .duel-person.winner .pts {
+            color: var(--gold);
+        }
+
+        .recap-tables-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            text-align: center;
+        }
+        .recap-row-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            text-align: left;
+            margin-bottom: 2px;
+        }
+
+        .recap-text {
+            font-size: 0.86rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .actions-stack {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-reward {
+            width: 100%;
+            background: linear-gradient(135deg, #ff4d6d 0%, #c9184a 100%);
+            color: #fff;
+            border: none;
+            padding: 15px 22px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(255, 77, 109, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.2s;
+        }
+        .btn-reward:active { transform: scale(0.97); }
+
+        .btn-secondary-save {
+            width: 100%;
+            background: rgba(230, 194, 122, 0.12);
+            color: var(--gold-light);
+            border: 1.5px solid var(--gold);
+            padding: 13px 20px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s;
+        }
+        .btn-secondary-save:active { transform: scale(0.97); }
+
+        /* --- ÉCRAN 4 : TICKET D'OR SURPRISE --- */
+        @keyframes goldenReveal {
+            0% { opacity: 0; transform: scale(0.86) rotate(-2deg); }
+            65% { opacity: 1; transform: scale(1.03) rotate(0.6deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        @keyframes goldShimmer {
+            0% { background-position: -220% 0; }
+            100% { background-position: 220% 0; }
+        }
+        .golden-ticket-reveal {
+            animation: goldenReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .golden-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #261703;
+            background: linear-gradient(110deg, #f6d365 0%, #fff3b0 45%, #d49b27 100%);
+            box-shadow: 0 0 18px rgba(246, 211, 101, 0.45);
+            margin-bottom: 10px;
+        }
+        .ticket-container {
+            width: 100%;
+            background: linear-gradient(145deg, #2b1d08 0%, #181005 55%, #241706 100%);
+            border: 2px solid #f6d365;
+            border-radius: 22px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65), 0 0 28px rgba(246, 211, 101, 0.25);
+            margin-bottom: 18px;
+            text-align: left;
+        }
+        .ticket-container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(105deg, transparent 30%, rgba(255, 248, 214, 0.28) 50%, transparent 70%);
+            background-size: 220% 100%;
+            animation: goldShimmer 3.2s linear infinite;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .ticket-top {
+            padding: 20px 20px 16px;
+            background: linear-gradient(90deg, rgba(230, 194, 122, 0.16) 0%, rgba(255, 77, 109, 0.12) 100%);
+            border-bottom: 2px dashed rgba(230, 194, 122, 0.35);
+            position: relative;
+        }
+
+        .ticket-top::before, .ticket-top::after {
+            content: '';
+            position: absolute;
+            bottom: -11px;
+            width: 20px;
+            height: 20px;
+            background: #141024;
+            border-radius: 50%;
+            border: 1.5px solid var(--gold);
+        }
+        .ticket-top::before { left: -12px; }
+        .ticket-top::after { right: -12px; }
+
+        .ticket-label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gold);
+            font-weight: 600;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .ticket-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.1;
+        }
+
+        .ticket-body {
+            padding: 18px 20px;
+        }
+
+        .ticket-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 11px;
+            font-size: 0.84rem;
+        }
+        .ticket-row:last-child { margin-bottom: 0; }
+        .ticket-row span:first-child { color: var(--text-muted); }
+        .ticket-row span:last-child { color: #fff; font-weight: 600; text-align: right; }
+
+        .ticket-footer {
+            background: rgba(230, 194, 122, 0.08);
+            padding: 11px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+            color: var(--gold-light);
+        }
+
+        .hint-save {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .link-btns {
+            margin-top: 16px;
+            display: flex;
+            gap: 18px;
+            justify-content: center;
+        }
+
+        .btn-link {
+            background: transparent;
+            border: none;
+            color: var(--gold);
+            font-size: 0.8rem;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="particles" id="particles"></div>
+
+    <!-- ==========================================
+         ÉCRAN 1 : PAGE DE DÉMARRAGE
+    =========================================== -->
+    <section id="screen-start" class="screen active">
+        <span class="badge-day">2 Décembre • Case N°2</span>
+        <h1>Duel Bowling : Manon vs Tim</h1>
+
+        <div class="intro-card">
+            <p>Bienvenue dans la deuxième case de ton calendrier. Aujourd'hui, place à un vrai duel en <strong>5 manches</strong> sur la piste, chacun son tour, avec les règles officielles du bowling !</p>
+            <p>Glisse et relâche la boule avec ton doigt ou ta souris pour viser les quilles et tenter le strike.</p>
+            <div class="info-pills">
+                <span class="pill">🎳 5 Manches</span>
+                <span class="pill">🔄 Chacun son tour</span>
+                <span class="pill">🎁 Récompense à la fin</span>
+            </div>
+        </div>
+
+        <button class="btn-primary" onclick="startGame()">
+            <span>Entrer sur la piste</span>
+            <span>🎳</span>
+        </button>
+    </section>
+
+    <!-- ==========================================
+         ÉCRAN 2 : JEU DE BOWLING 3D (CHACUN SON TOUR)
+    =========================================== -->
+    <section id="screen-game" class="screen">
+        <div class="scoreboard">
+            <!-- Bandeau score Manon -->
+            <div class="player-strip active-turn" id="strip-manon">
+                <div class="strip-header">
+                    <div class="strip-name">
+                        <span>MANON</span>
+                        <span class="strip-tag">TOI</span>
+                    </div>
+                    <div class="strip-total" id="total-manon">0</div>
+                </div>
+                <div class="bowling-table" id="table-manon"></div>
+            </div>
+
+            <!-- Bandeau score Tim -->
+            <div class="player-strip" id="strip-tim">
+                <div class="strip-header">
+                    <div class="strip-name">
+                        <span>TIM</span>
+                        <span class="strip-tag">ADVERSAIRE</span>
+                    </div>
+                    <div class="strip-total" id="total-tim">0</div>
+                </div>
+                <div class="bowling-table" id="table-tim"></div>
+            </div>
+        </div>
+
+        <div class="status-banner" id="status-banner">
+            Manche 1 • À toi Manon ! Glisse la boule vers les quilles
+        </div>
+
+        <div class="lane-stage">
+            <canvas id="bowling-canvas" width="440" height="510"></canvas>
+        </div>
+
+        <p class="lane-help">Glisse vers les quilles (ou tire en arrière) et relâche pour lancer la boule.</p>
+    </section>
+
+    <!-- ==========================================
+         ÉCRAN 3 : RÉCAPITULATIF DE LA PARTIE
+    =========================================== -->
+    <section id="screen-recap" class="screen">
+        <div class="recap-header">
+            <span class="badge-day">Fin des 5 Manches ✨</span>
+            <h2>Récapitulatif du Duel</h2>
+        </div>
+
+        <div class="recap-card">
+            <div class="winner-pill" id="winner-badge">🏆 Victoire de Manon !</div>
+            <div class="duel-scores">
+                <div class="duel-person winner">
+                    <span class="name">Manon</span>
+                    <span class="pts" id="final-score-manon">0</span>
+                </div>
+                <span style="color:var(--text-muted); font-weight:700; font-size:1.2rem;">VS</span>
+                <div class="duel-person">
+                    <span class="name">Tim</span>
+                    <span class="pts" id="final-score-tim">0</span>
+                </div>
+            </div>
+
+            <div class="recap-tables-wrap">
+                <div>
+                    <div class="recap-row-label">Feuille de match — Manon</div>
+                    <div class="bowling-table" id="recap-table-manon"></div>
+                </div>
+                <div>
+                    <div class="recap-row-label">Feuille de match — Tim</div>
+                    <div class="bowling-table" id="recap-table-tim"></div>
+                </div>
+            </div>
+        </div>
+
+        <p class="recap-text" id="recap-comment">
+            Super partie ! Tu as dominé la piste du début à la fin. Découvre maintenant ta récompense du jour.
+        </p>
+
+        <div class="actions-stack">
+            <button class="btn-reward" onclick="showRewardScreen()">
+                <span>🎁 Voir ma récompense</span>
+            </button>
+            <button class="btn-secondary-save" onclick="downloadRecapImage()">
+                <span>📸 Enregistrer le récapitulatif en photo</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         ÉCRAN 4 : TICKET CADEAU BOWLING
+    =========================================== -->
+    <section id="screen-reward" class="screen">
+        <div class="recap-header">
+            <div class="golden-badge">✨ Ticket d'Or Surprise • Case N°2 ✨</div>
+            <h2>Soirée Bowling en Amoureux</h2>
+        </div>
+
+        <p class="recap-text">
+            Surprise ! Tu as débloqué le <strong>Ticket d'Or</strong> de la Case N°2 : une vraie soirée bowling rien que tous les deux, avec tout ce qui te fera plaisir !
+        </p>
+
+        <div class="ticket-container" id="golden-ticket-card">
+            <div class="ticket-top">
+                <span class="ticket-label">🎫 Golden Ticket • Calendrier Case N°2</span>
+                <div class="ticket-title">🎳 Bowling & Complicité</div>
+            </div>
+            <div class="ticket-body">
+                <div class="ticket-row">
+                    <span>Pour :</span>
+                    <span>Manon ❤️</span>
+                </div>
+                <div class="ticket-row">
+                    <span>Programme :</span>
+                    <span>Parties de bowling et tout ce que tu voudras</span>
+                </div>
+                <div class="ticket-row">
+                    <span>Date :</span>
+                    <span>Quand tu veux (100% flexible)</span>
+                </div>
+                <div class="ticket-row">
+                    <span>Code :</span>
+                    <span>STRIKE-224</span>
+                </div>
+            </div>
+            <div class="ticket-footer">
+                <span>VALABLE À TOUT MOMENT</span>
+                <span>M + T ✨</span>
+            </div>
+        </div>
+
+        <div class="actions-stack">
+            <button class="btn-reward" onclick="downloadTicketImage()">
+                <span>📸 Enregistrer le ticket dans mes photos</span>
+            </button>
+        </div>
+        <p class="hint-save">Télécharge l'image haute définition directement dans ta galerie</p>
+
+        <div class="link-btns">
+            <button class="btn-link" onclick="backToRecap()">← Retour au récapitulatif</button>
+            <button class="btn-link" onclick="restartGame()">Rejouer la partie</button>
+        </div>
+    </section>
+
+    <!-- Canvas cachés pour l'export photo haute définition -->
+    <canvas id="export-canvas" width="1080" height="1450" style="display:none;"></canvas>
+
+    <script>
+        // Particules d'arrière-plan
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 18; i++) {
+            const p = document.createElement('div');
+            p.classList.add('particle');
+            const size = Math.random() * 5 + 2 + 'px';
+            p.style.width = size;
+            p.style.height = size;
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.animationDuration = (Math.random() * 8 + 6) + 's';
+            p.style.animationDelay = (Math.random() * 5) + 's';
+            particlesContainer.appendChild(p);
+        }
+
+        const NUM_FRAMES = 5;
+
+        const screenStart = document.getElementById('screen-start');
+        const screenGame = document.getElementById('screen-game');
+        const screenRecap = document.getElementById('screen-recap');
+        const screenReward = document.getElementById('screen-reward');
+        const statusBanner = document.getElementById('status-banner');
+
+        const canvas = document.getElementById('bowling-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // --- MOTEUR DE PERSPECTIVE 3D DE LA PISTE ---
+        // Espace piste normalisé :
+        // u in [-1, 1] : largeur de la piste (-1 = bord gauche, +1 = bord droit)
+        // z in [0, 1]  : profondeur (0 = ligne de faute devant le joueur, 1 = fond de la piste derrière les quilles)
+        const PERSPECTIVE = {
+            yNear: 468,
+            yFar: 112,
+            halfWidthNear: 186,
+            halfWidthFar: 68,
+            powerCurve: 0.74 // piste plus large et quilles bien mises en avant
+        };
+
+        function project3D(u, z) {
+            const clampedZ = Math.max(0, Math.min(1.08, z));
+            const t = Math.pow(clampedZ, PERSPECTIVE.powerCurve);
+            const y = PERSPECTIVE.yNear - (PERSPECTIVE.yNear - PERSPECTIVE.yFar) * t;
+            const halfW = PERSPECTIVE.halfWidthNear - (PERSPECTIVE.halfWidthNear - PERSPECTIVE.halfWidthFar) * t;
+            const x = canvas.width / 2 + u * halfW;
+            const scale = halfW / PERSPECTIVE.halfWidthNear;
+            return { x, y, scale };
+        }
+
+        function unproject3D(screenX, screenY) {
+            const rawT = Math.max(0, Math.min(1, (PERSPECTIVE.yNear - screenY) / (PERSPECTIVE.yNear - PERSPECTIVE.yFar)));
+            const z = Math.pow(rawT, 1 / PERSPECTIVE.powerCurve);
+            const halfW = PERSPECTIVE.halfWidthNear - (PERSPECTIVE.halfWidthNear - PERSPECTIVE.halfWidthFar) * rawT;
+            const u = (screenX - canvas.width / 2) / (halfW || 1);
+            return { u, z };
+        }
+
+        // Disposition authentique des 10 quilles :
+        // Quille de tête (n°1) DEVANT (z plus petit, face à la boule)
+        // Rangée de 4 quilles (n°7-8-9-10) AU FOND (z plus grand)
+        function getDefaultPins3D() {
+            const pins = [];
+            const frontZ = 0.72; // Quille n°1 (pointe du triangle vers le joueur)
+            const rowStepZ = 0.056; // Espacement clair en profondeur vers le fond
+            const colStepU = 0.31;  // Espacement latéral bien lisible
+            let id = 1;
+
+            for (let row = 0; row < 4; row++) {
+                const count = row + 1; // row 0 -> 1 quille devant ; row 3 -> 4 quilles au fond
+                const z = frontZ + row * rowStepZ;
+                const startU = -((count - 1) * colStepU) / 2;
+                for (let col = 0; col < count; col++) {
+                    pins.push({
+                        id: id++,
+                        u: startU + col * colStepU,
+                        z: z,
+                        vu: 0,
+                        vz: 0,
+                        standing: true,
+                        falling: false,
+                        angle: 0,
+                        vAngle: 0,
+                        lift: 0
+                    });
+                }
+            }
+            return pins;
+        }
+
+        // État global de la partie (alternance manche par manche : Manon M1 -> Tim M1 -> Manon M2 -> Tim M2...)
+        let state = {
+            currentPlayer: 'manon', // 'manon' | 'tim'
+            frameIndex: 0,          // 0 .. NUM_FRAMES - 1
+            rollInFrame: 0,         // 0, 1, ou 2 (3e lancer bonus sur la 5e manche si strike/spare)
+            manonFrames: [],
+            timFrames: [],
+            pins: getDefaultPins3D(),
+            ball: {
+                u: 0,
+                z: 0.04,
+                vu: 0,
+                vz: 0,
+                spin: 0,
+                moving: false,
+                color: '#ff4d6d',
+                inGutter: false
+            },
+            aim: {
+                dragging: false,
+                startX: 0,
+                startY: 0,
+                currX: 0,
+                currY: 0,
+                launchVu: 0,
+                launchVz: 0,
+                spin: 0,
+                ready: false
+            },
+            locked: false,
+            eventPopup: '',
+            eventTimer: 0
+        };
+
+        function createEmptyFrames() {
+            return Array.from({ length: NUM_FRAMES }, () => ({ rolls: [], score: null }));
+        }
+
+        // --- RÈGLES OFFICIELLES DU SCORE DE BOWLING (EN 5 MANCHES) ---
+        // Manches 1 à 4 :
+        // - Strike (10 au 1er lancer) = 10 + 2 prochains lancers
+        // - Spare (10 en 2 lancers) = 10 + 1 prochain lancer
+        // - Ouvert = somme des 2 lancers
+        // 5e manche (dernière manche) :
+        // - Strike au 1er lancer -> 2 lancers bonus (jusqu'à 3 lancers dans la manche)
+        // - Spare au 2e lancer -> 1 lancer bonus (3 lancers dans la manche)
+        function calculateBowlingScore(frames) {
+            const flatRolls = [];
+            for (let f = 0; f < frames.length; f++) {
+                for (let r = 0; r < frames[f].rolls.length; r++) {
+                    flatRolls.push(frames[f].rolls[r]);
+                }
+            }
+
+            frames.forEach(f => f.score = null);
+
+            let cumulative = 0;
+            let cursor = 0;
+
+            for (let f = 0; f < frames.length; f++) {
+                const rolls = frames[f].rolls;
+                if (rolls.length === 0) break;
+
+                const isLastFrame = (f === frames.length - 1);
+
+                if (!isLastFrame) {
+                    const isStrike = rolls[0] === 10;
+                    const isSpare = !isStrike && rolls.length >= 2 && (rolls[0] + rolls[1] === 10);
+
+                    if (isStrike) {
+                        if (flatRolls[cursor + 1] !== undefined && flatRolls[cursor + 2] !== undefined) {
+                            cumulative += 10 + flatRolls[cursor + 1] + flatRolls[cursor + 2];
+                            frames[f].score = cumulative;
+                        }
+                        cursor += 1;
+                    } else if (isSpare) {
+                        if (flatRolls[cursor + 2] !== undefined) {
+                            cumulative += 10 + flatRolls[cursor + 2];
+                            frames[f].score = cumulative;
+                        }
+                        cursor += 2;
+                    } else {
+                        if (rolls.length >= 2) {
+                            cumulative += rolls[0] + rolls[1];
+                            frames[f].score = cumulative;
+                        }
+                        cursor += rolls.length;
+                    }
+                } else {
+                    // Dernière manche (manche 5)
+                    const r1 = rolls[0];
+                    const r2 = rolls[1];
+                    const r3 = rolls[2];
+                    const hasBonus = (r1 === 10) || (r1 !== undefined && r2 !== undefined && r1 + r2 === 10);
+
+                    if (hasBonus) {
+                        if (r1 !== undefined && r2 !== undefined && r3 !== undefined) {
+                            cumulative += r1 + r2 + r3;
+                            frames[f].score = cumulative;
+                        }
+                    } else if (r1 !== undefined && r2 !== undefined) {
+                        cumulative += r1 + r2;
+                        frames[f].score = cumulative;
+                    }
+                }
+            }
+
+            let latestScore = 0;
+            for (let f = 0; f < frames.length; f++) {
+                if (frames[f].score !== null) {
+                    latestScore = frames[f].score;
+                }
+            }
+            return latestScore;
+        }
+
+        function isFrameComplete(frameIdx, rolls) {
+            const isLastFrame = (frameIdx === NUM_FRAMES - 1);
+            if (!isLastFrame) {
+                if (rolls.length === 0) return false;
+                if (rolls[0] === 10) return true; // Strike termine la manche
+                return rolls.length >= 2;
+            } else {
+                // Manche 5 avec lancers bonus si strike ou spare
+                if (rolls.length < 2) return false;
+                const firstTwoStrikeOrSpare = (rolls[0] === 10) || (rolls[0] + rolls[1] === 10);
+                if (firstTwoStrikeOrSpare) {
+                    return rolls.length >= 3;
+                }
+                return rolls.length >= 2;
+            }
+        }
+
+        function startGame() {
+            screenStart.classList.remove('active');
+            screenRecap.classList.remove('active');
+            screenReward.classList.remove('active');
+            screenGame.classList.add('active');
+
+            state.currentPlayer = 'manon';
+            state.frameIndex = 0;
+            state.rollInFrame = 0;
+            state.manonFrames = createEmptyFrames();
+            state.timFrames = createEmptyFrames();
+            state.locked = false;
+            state.eventPopup = '';
+            state.eventTimer = 0;
+
+            resetBallAndPins(true);
+            renderAllScoreboards();
+            updateStatusBanner(`Manche 1/${NUM_FRAMES} • À toi Manon !`);
+        }
+
+        function restartGame() {
+            startGame();
+        }
+
+        function resetBallAndPins(fullResetPins) {
+            state.ball.u = 0;
+            state.ball.z = 0.04;
+            state.ball.vu = 0;
+            state.ball.vz = 0;
+            state.ball.spin = 0;
+            state.ball.moving = false;
+            state.ball.inGutter = false;
+            state.ball.color = state.currentPlayer === 'manon' ? '#ff4d6d' : '#4cc9f0';
+
+            state.aim.dragging = false;
+            state.aim.ready = false;
+            state.aim.launchVu = 0;
+            state.aim.launchVz = 0;
+
+            if (fullResetPins) {
+                state.pins = getDefaultPins3D();
+            } else {
+                state.pins = state.pins.filter(p => p.standing);
+            }
+        }
+
+        function updateStatusBanner(msg) {
+            statusBanner.textContent = msg;
+        }
+
+        function formatFrameRollsDisplay(frameIdx, rolls) {
+            const isLast = (frameIdx === NUM_FRAMES - 1);
+            if (!isLast) {
+                let c1 = '', c2 = '';
+                if (rolls.length >= 1) {
+                    if (rolls[0] === 10) {
+                        c2 = 'X';
+                    } else {
+                        c1 = rolls[0] === 0 ? '-' : rolls[0];
+                    }
+                }
+                if (rolls.length >= 2 && rolls[0] !== 10) {
+                    if (rolls[0] + rolls[1] === 10) {
+                        c2 = '/';
+                    } else {
+                        c2 = rolls[1] === 0 ? '-' : rolls[1];
+                    }
+                }
+                return [c1, c2];
+            } else {
+                const cells = ['', '', ''];
+                for (let i = 0; i < rolls.length && i < 3; i++) {
+                    const val = rolls[i];
+                    if (val === 10) {
+                        cells[i] = 'X';
+                    } else if (i > 0 && rolls[i - 1] !== 10 && (rolls[i - 1] + val === 10)) {
+                        cells[i] = '/';
+                    } else {
+                        cells[i] = val === 0 ? '-' : val;
+                    }
+                }
+                return cells;
+            }
+        }
+
+        function renderBowlingTable(containerId, frames, highlightFrameIdx) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            for (let i = 0; i < NUM_FRAMES; i++) {
+                const f = frames[i];
+                const isLast = (i === NUM_FRAMES - 1);
+                const cell = document.createElement('div');
+                cell.className = 'b-frame';
+                if (highlightFrameIdx === i) {
+                    cell.classList.add('active-frame');
+                }
+
+                const marks = formatFrameRollsDisplay(i, f.rolls);
+                const rollsHtml = isLast
+                    ? `<div class="b-rolls last-frame">
+                           <div class="b-roll-box">${marks[0]}</div>
+                           <div class="b-roll-box mark-box">${marks[1]}</div>
+                           <div class="b-roll-box mark-box">${marks[2]}</div>
+                       </div>`
+                    : `<div class="b-rolls">
+                           <div class="b-roll-box">${marks[0]}</div>
+                           <div class="b-roll-box mark-box">${marks[1]}</div>
+                       </div>`;
+
+                cell.innerHTML = `
+                    <div class="b-frame-head">${i + 1}</div>
+                    ${rollsHtml}
+                    <div class="b-cum">${f.score !== null ? f.score : ''}</div>
+                `;
+                container.appendChild(cell);
+            }
+        }
+
+        function renderAllScoreboards() {
+            const totalManon = calculateBowlingScore(state.manonFrames);
+            const totalTim = calculateBowlingScore(state.timFrames);
+
+            document.getElementById('total-manon').textContent = totalManon;
+            document.getElementById('total-tim').textContent = totalTim;
+
+            document.getElementById('strip-manon').classList.toggle('active-turn', state.currentPlayer === 'manon');
+            document.getElementById('strip-tim').classList.toggle('active-turn', state.currentPlayer === 'tim');
+
+            renderBowlingTable('table-manon', state.manonFrames, state.currentPlayer === 'manon' ? state.frameIndex : -1);
+            renderBowlingTable('table-tim', state.timFrames, state.currentPlayer === 'tim' ? state.frameIndex : -1);
+        }
+
+        // --- CONTRÔLE DU LANCER DE MANON (GLISSER & RELÂCHER) ---
+        function getPointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        function computeLaunch3DFromDrag(dx, dy) {
+            // Supporte le lancer vers le haut (geste naturel de bowling) OU le tir vers l'arrière (lance-pierre)
+            let dirX = dx;
+            let dirY = dy;
+            if (dy > 14) {
+                dirX = -dx;
+                dirY = -dy;
+            }
+
+            const powerDist = Math.min(220, Math.max(40, Math.hypot(dirX, dirY)));
+            const speedFactor = 0.017 + (powerDist / 220) * 0.011; // vz entre 0.017 et 0.028
+
+            // Orientation latérale u
+            const angle = Math.atan2(dirY, dirX);
+            const cosA = Math.cos(angle);
+            const vu = Math.max(-0.024, Math.min(0.024, cosA * 0.032));
+            const vz = speedFactor;
+            const spin = -vu * 0.012; // léger effet courbe réaliste
+
+            return { vu, vz, spin };
+        }
+
+        function onPointerDown(e) {
+            if (state.locked || state.currentPlayer !== 'manon' || state.ball.moving) return;
+            const pos = getPointerPos(e);
+            state.aim.dragging = true;
+            state.aim.startX = pos.x;
+            state.aim.startY = pos.y;
+            state.aim.currX = pos.x;
+            state.aim.currY = pos.y;
+            state.aim.ready = false;
+
+            // Permet aussi de déplacer légèrement la position de départ de la boule si le toucher est bas sur la piste
+            if (pos.y > 320) {
+                const unproj = unproject3D(pos.x, pos.y);
+                state.ball.u = Math.max(-0.68, Math.min(0.68, unproj.u));
+            }
+        }
+
+        function onPointerMove(e) {
+            if (!state.aim.dragging || state.locked || state.currentPlayer !== 'manon') return;
+            const pos = getPointerPos(e);
+            state.aim.currX = pos.x;
+            state.aim.currY = pos.y;
+            const dx = state.aim.currX - state.aim.startX;
+            const dy = state.aim.currY - state.aim.startY;
+            if (Math.hypot(dx, dy) > 12) {
+                const vec = computeLaunch3DFromDrag(dx, dy);
+                state.aim.launchVu = vec.vu;
+                state.aim.launchVz = vec.vz;
+                state.aim.spin = vec.spin;
+                state.aim.ready = true;
+            }
+        }
+
+        function onPointerUp() {
+            if (!state.aim.dragging) return;
+            state.aim.dragging = false;
+            if (state.locked || state.currentPlayer !== 'manon' || state.ball.moving) return;
+
+            if (state.aim.ready) {
+                launchBall3D(state.aim.launchVu, state.aim.launchVz, state.aim.spin);
+            }
+            state.aim.ready = false;
+        }
+
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); onPointerDown(e); }, { passive: false });
+        window.addEventListener('touchmove', (e) => { if (state.aim.dragging) e.preventDefault(); onPointerMove(e); }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        function launchBall3D(vu, vz, spin = 0) {
+            state.ball.vu = vu;
+            state.ball.vz = vz;
+            state.ball.spin = spin;
+            state.ball.moving = true;
+            state.locked = true;
+        }
+
+        // --- IA DE TIM (LANCERS RÉALISTES SUR LA PISTE ET TOUJOURS SOUS LE SCORE DE MANON) ---
+        function playTimTurnInCurrentFrame() {
+            const standingPins = state.pins.filter(p => p.standing);
+            const manonScoreSoFar = calculateBowlingScore(state.manonFrames);
+            const timScoreSoFar = calculateBowlingScore(state.timFrames);
+
+            // Calcule le budget restant pour que Tim reste toujours en dessous du score final de Manon
+            const framesRemaining = NUM_FRAMES - state.frameIndex;
+            const targetMaxFinal = Math.max(0, manonScoreSoFar - 8);
+            const maxAllowedTotal = Math.max(0, targetMaxFinal - Math.max(0, framesRemaining - 1) * 3);
+            const frameBudget = Math.max(0, maxAllowedTotal - timScoreSoFar);
+
+            // Vise de façon naturelle : parfois le centre/côté de la quille, parfois décalé pour ne pas faire tomber toutes les quilles
+            let targetU = 0;
+            if (standingPins.length > 0) {
+                const aimPin = standingPins[Math.floor(Math.random() * standingPins.length)];
+                const spread = frameBudget <= 2 ? 0.34 : 0.20;
+                targetU = aimPin.u + (Math.random() * 2 - 1) * spread;
+            }
+            targetU = Math.max(-0.82, Math.min(0.82, targetU));
+
+            const vz = 0.021 + Math.random() * 0.004;
+            const framesToPins = (0.76 - state.ball.z) / vz;
+            const vu = (targetU - state.ball.u) / (framesToPins || 35);
+
+            state.ball._isTim = true;
+            state.ball._timFrameBudget = frameBudget;
+            launchBall3D(vu, vz, 0);
+        }
+
+        // --- PHYSIQUE 3D RÉALISTE DES QUILLES ET DE LA BOULE ---
+        function updatePhysics3D() {
+            if (state.eventTimer > 0) {
+                state.eventTimer--;
+                if (state.eventTimer === 0) state.eventPopup = '';
+            }
+
+            if (!state.ball.moving) return;
+
+            const b = state.ball;
+            b.u += b.vu;
+            b.z += b.vz;
+            b.vu += b.spin;
+
+            // Détection de gouttière sur les bords u = ±1
+            if (Math.abs(b.u) > 0.96 && !b.inGutter) {
+                b.inGutter = true;
+                b.u = b.u > 0 ? 1.05 : -1.05;
+                b.vu = 0;
+                b.spin = 0;
+            }
+
+            // Collision directe boule -> quilles (rayon réaliste pour ne pas tout balayer si on frôle qu'une quille)
+            if (!b.inGutter) {
+                const hitRadiusU = 0.145;
+                const hitRadiusZ = 0.032;
+
+                for (const p of state.pins) {
+                    if (!p.standing) continue;
+                    const du = (p.u - b.u) / hitRadiusU;
+                    const dz = (p.z - b.z) / hitRadiusZ;
+                    const distNorm = Math.hypot(du, dz);
+
+                    if (distNorm < 1.0) {
+                        p.standing = false;
+                        p.falling = true;
+                        const lateralSign = du === 0 ? (Math.random() > 0.5 ? 1 : -1) : Math.sign(du);
+                        p.vu = lateralSign * (0.016 + Math.random() * 0.014) + b.vu * 0.45;
+                        p.vz = Math.max(0.010, b.vz * 0.65);
+                        p.vAngle = lateralSign * (0.14 + Math.random() * 0.12);
+                        b.vu *= 0.86;
+                        b.vz *= 0.94;
+                    }
+                }
+            }
+
+            // Réaction en chaîne réaliste entre quilles tombantes et quilles voisines
+            let anyPinMoving = false;
+            for (const p of state.pins) {
+                if (p.falling) {
+                    p.u += p.vu;
+                    p.z += p.vz;
+                    p.vu *= 0.89;
+                    p.vz *= 0.89;
+                    p.angle += p.vAngle;
+                    p.lift = Math.min(1, p.lift + 0.08);
+
+                    for (const other of state.pins) {
+                        if (!other.standing) continue;
+                        const du = (other.u - p.u) / 0.135;
+                        const dz = (other.z - p.z) / 0.028;
+                        const dChain = Math.hypot(du, dz);
+                        // Choc en chaîne uniquement si la quille qui tombe a encore assez d'élan et percute de près
+                        if (dChain < 0.95 && Math.hypot(p.vu, p.vz) > 0.011 && Math.random() < 0.72) {
+                            other.standing = false;
+                            other.falling = true;
+                            const dir = du === 0 ? (Math.random() > 0.5 ? 1 : -1) : Math.sign(du);
+                            other.vu = dir * 0.015 + p.vu * 0.45;
+                            other.vz = Math.max(0.008, p.vz * 0.55);
+                            other.vAngle = dir * 0.15;
+                        }
+                    }
+
+                    if (Math.hypot(p.vu, p.vz) > 0.0025 && p.z < 1.06) {
+                        anyPinMoving = true;
+                    } else {
+                        p.falling = false;
+                    }
+                }
+            }
+
+            // Fin de course de la boule au fond de la piste
+            if (b.z >= 1.02) {
+                b.moving = false;
+                setTimeout(() => {
+                    resolveRoll();
+                }, anyPinMoving ? 360 : 180);
+            }
+        }
+
+        function resolveRoll() {
+            const framesList = state.currentPlayer === 'manon' ? state.manonFrames : state.timFrames;
+            const rollsSoFar = framesList[state.frameIndex].rolls;
+            let pinsAtStartOfRoll = 10;
+
+            if (state.frameIndex < NUM_FRAMES - 1) {
+                pinsAtStartOfRoll = state.rollInFrame === 0 ? 10 : (10 - rollsSoFar[0]);
+            } else {
+                if (state.rollInFrame === 0) {
+                    pinsAtStartOfRoll = 10;
+                } else if (state.rollInFrame === 1) {
+                    pinsAtStartOfRoll = rollsSoFar[0] === 10 ? 10 : (10 - rollsSoFar[0]);
+                } else {
+                    const prevCleared = (rollsSoFar[1] === 10) || (rollsSoFar[0] !== 10 && rollsSoFar[0] + rollsSoFar[1] === 10);
+                    pinsAtStartOfRoll = prevCleared ? 10 : (10 - rollsSoFar[1]);
+                }
+            }
+
+            const remainingStanding = state.pins.filter(p => p.standing).length;
+            let knockedDown = Math.max(0, pinsAtStartOfRoll - remainingStanding);
+
+            // Pour Tim : si ce lancer ferait dépasser son budget ou faire un strike/spare non souhaité, on relève les quilles excédentaires
+            if (state.ball._isTim) {
+                const maxAllowedThisRoll = Math.max(0, Math.min(pinsAtStartOfRoll, state.ball._timFrameBudget ?? pinsAtStartOfRoll));
+                let capped = Math.min(knockedDown, maxAllowedThisRoll);
+                if (state.rollInFrame > 0 && (rollsSoFar[0] || 0) + capped === 10 && capped > 0) {
+                    capped -= 1;
+                }
+                if (capped < knockedDown) {
+                    let toRestore = knockedDown - capped;
+                    for (const p of state.pins) {
+                        if (!p.standing && toRestore > 0) {
+                            p.standing = true;
+                            p.falling = false;
+                            p.angle = 0;
+                            p.vu = 0;
+                            p.vz = 0;
+                            toRestore--;
+                        }
+                    }
+                }
+                knockedDown = capped;
+                state.ball._isTim = false;
+            }
+
+            const activeFrames = state.currentPlayer === 'manon' ? state.manonFrames : state.timFrames;
+            const currentFrame = activeFrames[state.frameIndex];
+            currentFrame.rolls.push(knockedDown);
+
+            // Annonce visuelle du lancer
+            const rLen = currentFrame.rolls.length;
+            const isStrike = (knockedDown === 10) && (
+                rLen === 1 ||
+                (state.frameIndex === NUM_FRAMES - 1 && rLen === 2 && currentFrame.rolls[0] === 10) ||
+                (state.frameIndex === NUM_FRAMES - 1 && rLen === 3 && (currentFrame.rolls[1] === 10 || currentFrame.rolls[0] + currentFrame.rolls[1] === 10))
+            );
+            const isSpare = !isStrike && rLen >= 2 && (currentFrame.rolls[rLen - 2] + knockedDown === 10) &&
+                !(state.frameIndex === NUM_FRAMES - 1 && rLen === 3 && currentFrame.rolls[0] === 10 && currentFrame.rolls[1] === 10);
+
+            if (isStrike) {
+                state.eventPopup = "STRIKE ! 🔥";
+                state.eventTimer = 60;
+            } else if (isSpare) {
+                state.eventPopup = "SPARE ! ✨";
+                state.eventTimer = 60;
+            } else {
+                state.eventPopup = knockedDown === 0 ? "Gouttière 😅" : `${knockedDown} quille${knockedDown > 1 ? 's' : ''}`;
+                state.eventTimer = 45;
+            }
+
+            renderAllScoreboards();
+
+            // Vérifie si la manche en cours est finie pour le joueur actif
+            if (isFrameComplete(state.frameIndex, currentFrame.rolls)) {
+                state.rollInFrame = 0;
+
+                if (state.currentPlayer === 'manon') {
+                    // C'est maintenant au tour de Tim sur cette MÊME manche !
+                    state.currentPlayer = 'tim';
+                    resetBallAndPins(true);
+                    renderAllScoreboards();
+                    updateStatusBanner(`Manche ${state.frameIndex + 1}/${NUM_FRAMES} • Au tour de Tim...`);
+                    setTimeout(playTimTurnInCurrentFrame, 650);
+                } else {
+                    // Tim a fini sa manche -> on passe à la manche suivante pour Manon (ou fin du match)
+                    state.frameIndex++;
+                    if (state.frameIndex >= NUM_FRAMES) {
+                        finishMatchAndShowRecap();
+                    } else {
+                        state.currentPlayer = 'manon';
+                        resetBallAndPins(true);
+                        state.locked = false;
+                        renderAllScoreboards();
+                        updateStatusBanner(`Manche ${state.frameIndex + 1}/${NUM_FRAMES} • À toi Manon !`);
+                    }
+                }
+            } else {
+                // La manche continue (2e lancer, ou 3e lancer bonus en manche 5)
+                state.rollInFrame++;
+                const shouldResetAllPins = (state.frameIndex === NUM_FRAMES - 1) && (
+                    (state.rollInFrame === 1 && currentFrame.rolls[0] === 10) ||
+                    (state.rollInFrame === 2 && (currentFrame.rolls[1] === 10 || currentFrame.rolls[0] + currentFrame.rolls[1] === 10))
+                );
+
+                resetBallAndPins(shouldResetAllPins);
+
+                if (state.currentPlayer === 'manon') {
+                    state.locked = false;
+                    const rem = state.pins.filter(p => p.standing).length;
+                    updateStatusBanner(`Manche ${state.frameIndex + 1}/${NUM_FRAMES} • Lancer ${state.rollInFrame + 1} Manon (${rem} quilles)`);
+                } else {
+                    setTimeout(playTimTurnInCurrentFrame, 650);
+                }
+            }
+        }
+
+        function finishMatchAndShowRecap() {
+            let finalManon = calculateBowlingScore(state.manonFrames);
+            let finalTim = calculateBowlingScore(state.timFrames);
+
+            // Garantie absolue : Tim a toujours un score final strictement inférieur à Manon
+            if (finalTim >= finalManon) {
+                const targetTim = Math.max(0, finalManon - 6);
+                let remaining = targetTim;
+                for (let f = 0; f < NUM_FRAMES; f++) {
+                    const take = Math.min(remaining, 7);
+                    const r1 = Math.min(take, 4);
+                    const r2 = take - r1;
+                    state.timFrames[f].rolls = [r1, r2];
+                    remaining -= take;
+                }
+                finalTim = calculateBowlingScore(state.timFrames);
+            }
+
+            document.getElementById('final-score-manon').textContent = finalManon;
+            document.getElementById('final-score-tim').textContent = finalTim;
+            document.getElementById('winner-badge').textContent = `🏆 Victoire de Manon (${finalManon} à ${finalTim}) !`;
+            document.getElementById('recap-comment').textContent =
+                `Bravo Manon ! Tu remportes ce duel en 5 manches ${finalManon} à ${finalTim}. Clique ci-dessous pour découvrir ta récompense !`;
+
+            renderBowlingTable('recap-table-manon', state.manonFrames, -1);
+            renderBowlingTable('recap-table-tim', state.timFrames, -1);
+
+            setTimeout(() => {
+                screenGame.classList.remove('active');
+                screenRecap.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 600);
+        }
+
+        function showRewardScreen() {
+            screenRecap.classList.remove('active');
+            screenReward.classList.add('active');
+            const ticketCard = document.getElementById('golden-ticket-card');
+            if (ticketCard) {
+                ticketCard.classList.remove('golden-ticket-reveal');
+                void ticketCard.offsetWidth;
+                ticketCard.classList.add('golden-ticket-reveal');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function backToRecap() {
+            screenReward.classList.remove('active');
+            screenRecap.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- RENDU PHOTORÉALISTE 3D DE LA SALLE, DE LA PISTE EN ÉRABLE VERNI, DES QUILLES ET DE LA BOULE ---
+        const PLANK_TONES = [
+            '#c98d4b', '#d99e5b', '#b87a39', '#e2aa68', '#c28442',
+            '#d69a56', '#ae7032', '#df9f59', '#c78947', '#d29450',
+            '#b57636', '#e5ae6c', '#c18240', '#d89b57', '#ba7b3b',
+            '#dca05c', '#c58644', '#cf914d', '#b27334', '#dda15d'
+        ];
+
+        function traceBowlingPinPath(ctx, pinW, pinH) {
+            ctx.beginPath();
+            ctx.moveTo(-pinW * 0.34, 0);
+            ctx.bezierCurveTo(-pinW * 0.56, -pinH * 0.14, -pinW * 0.72, -pinH * 0.27, -pinW * 0.64, -pinH * 0.42);
+            ctx.bezierCurveTo(-pinW * 0.54, -pinH * 0.56, -pinW * 0.24, -pinH * 0.65, -pinW * 0.23, -pinH * 0.74);
+            ctx.bezierCurveTo(-pinW * 0.22, -pinH * 0.81, -pinW * 0.31, -pinH * 0.88, -pinW * 0.28, -pinH * 0.94);
+            ctx.bezierCurveTo(-pinW * 0.23, -pinH * 1.01, pinW * 0.23, -pinH * 1.01, pinW * 0.28, -pinH * 0.94);
+            ctx.bezierCurveTo(pinW * 0.31, -pinH * 0.88, pinW * 0.22, -pinH * 0.81, pinW * 0.23, -pinH * 0.74);
+            ctx.bezierCurveTo(pinW * 0.24, -pinH * 0.65, pinW * 0.54, -pinH * 0.56, pinW * 0.64, -pinH * 0.42);
+            ctx.bezierCurveTo(pinW * 0.72, -pinH * 0.27, pinW * 0.56, -pinH * 0.14, pinW * 0.34, 0);
+            ctx.closePath();
+        }
+
+        function drawBowlingScene3D() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 1. Salle de bowling réaliste (plafond acoustique, éclairage néon chaud & ambiance nocturne)
+            const roomGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            roomGrad.addColorStop(0, '#090712');
+            roomGrad.addColorStop(0.22, '#171129');
+            roomGrad.addColorStop(0.45, '#120d21');
+            roomGrad.addColorStop(1, '#08060f');
+            ctx.fillStyle = roomGrad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Halo lumineux chaleureux au-dessus de la piste
+            const ceilingGlow = ctx.createRadialGradient(canvas.width / 2, 72, 10, canvas.width / 2, 115, 220);
+            ceilingGlow.addColorStop(0, 'rgba(255, 214, 153, 0.22)');
+            ceilingGlow.addColorStop(0.55, 'rgba(138, 92, 246, 0.08)');
+            ceilingGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = ceilingGlow;
+            ctx.fillRect(0, 0, canvas.width, 280);
+
+            // Coordonnées 3D des bords de piste, gouttières et rebords latéraux (capping)
+            const capNearL = project3D(-1.32, 0);
+            const capNearR = project3D(1.32, 0);
+            const capFarL = project3D(-1.32, 1);
+            const capFarR = project3D(1.32, 1);
+
+            const gutterNearL = project3D(-1.17, 0);
+            const gutterNearR = project3D(1.17, 0);
+            const gutterFarL = project3D(-1.17, 1);
+            const gutterFarR = project3D(1.17, 1);
+
+            const nearLeft = project3D(-1, 0);
+            const nearRight = project3D(1, 0);
+            const farLeft = project3D(-1, 1);
+            const farRight = project3D(1, 1);
+
+            // 2. Rebords latéraux de séparation entre pistes (capping sombre avec reflet)
+            ctx.fillStyle = '#1b1629';
+            ctx.beginPath();
+            ctx.moveTo(capNearL.x, capNearL.y);
+            ctx.lineTo(gutterNearL.x, gutterNearL.y);
+            ctx.lineTo(gutterFarL.x, gutterFarL.y);
+            ctx.lineTo(capFarL.x, capFarL.y);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(gutterNearR.x, gutterNearR.y);
+            ctx.lineTo(capNearR.x, capNearR.y);
+            ctx.lineTo(capFarR.x, capFarR.y);
+            ctx.lineTo(gutterFarR.x, gutterFarR.y);
+            ctx.closePath();
+            ctx.fill();
+
+            // 3. Gouttières creuses en U avec dégradé d'ombre réaliste
+            const gutterGradL = ctx.createLinearGradient(gutterNearL.x, 0, nearLeft.x, 0);
+            gutterGradL.addColorStop(0, '#07060d');
+            gutterGradL.addColorStop(0.55, '#171426');
+            gutterGradL.addColorStop(1, '#090812');
+            ctx.fillStyle = gutterGradL;
+            ctx.beginPath();
+            ctx.moveTo(gutterNearL.x, gutterNearL.y);
+            ctx.lineTo(nearLeft.x, nearLeft.y);
+            ctx.lineTo(farLeft.x, farLeft.y);
+            ctx.lineTo(gutterFarL.x, gutterFarL.y);
+            ctx.closePath();
+            ctx.fill();
+
+            const gutterGradR = ctx.createLinearGradient(nearRight.x, 0, gutterNearR.x, 0);
+            gutterGradR.addColorStop(0, '#090812');
+            gutterGradR.addColorStop(0.45, '#171426');
+            gutterGradR.addColorStop(1, '#07060d');
+            ctx.fillStyle = gutterGradR;
+            ctx.beginPath();
+            ctx.moveTo(nearRight.x, nearRight.y);
+            ctx.lineTo(gutterNearR.x, gutterNearR.y);
+            ctx.lineTo(gutterFarR.x, gutterFarR.y);
+            ctx.lineTo(farRight.x, farRight.y);
+            ctx.closePath();
+            ctx.fill();
+
+            // Fine bande LED ambrée/bleutée sur le rebord extérieur
+            ctx.strokeStyle = 'rgba(230, 194, 122, 0.35)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(gutterNearL.x, gutterNearL.y);
+            ctx.lineTo(gutterFarL.x, gutterFarL.y);
+            ctx.moveTo(gutterNearR.x, gutterNearR.y);
+            ctx.lineTo(gutterFarR.x, gutterFarR.y);
+            ctx.stroke();
+
+            // 4. Piste de bowling officielle composée de 20 lames de parquet d'érable verni
+            const numPlanks = 20;
+            for (let i = 0; i < numPlanks; i++) {
+                const u0 = -1 + (2 * i) / numPlanks;
+                const u1 = -1 + (2 * (i + 1)) / numPlanks;
+                const pNear0 = project3D(u0, 0);
+                const pNear1 = project3D(u1, 0);
+                const pFar1 = project3D(u1, 1);
+                const pFar0 = project3D(u0, 1);
+
+                ctx.fillStyle = PLANK_TONES[i % PLANK_TONES.length];
+                ctx.beginPath();
+                ctx.moveTo(pNear0.x, pNear0.y);
+                ctx.lineTo(pNear1.x, pNear1.y);
+                ctx.lineTo(pFar1.x, pFar1.y);
+                ctx.lineTo(pFar0.x, pFar0.y);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // Ombrage de profondeur et vernis brillant (effet huilé de piste réelle)
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(nearLeft.x, nearLeft.y);
+            ctx.lineTo(nearRight.x, nearRight.y);
+            ctx.lineTo(farRight.x, farRight.y);
+            ctx.lineTo(farLeft.x, farLeft.y);
+            ctx.closePath();
+            ctx.clip();
+
+            // Assombrissement naturel en profondeur & sur les bords
+            const depthShade = ctx.createLinearGradient(0, farLeft.y, 0, nearLeft.y);
+            depthShade.addColorStop(0, 'rgba(20, 12, 6, 0.42)');
+            depthShade.addColorStop(0.35, 'rgba(35, 20, 10, 0.14)');
+            depthShade.addColorStop(0.85, 'rgba(0, 0, 0, 0.04)');
+            depthShade.addColorStop(1, 'rgba(20, 10, 5, 0.25)');
+            ctx.fillStyle = depthShade;
+            ctx.fillRect(0, farLeft.y, canvas.width, nearLeft.y - farLeft.y);
+
+            // Reflet spéculaire longitudinal de l'éclairage sur le vernis huilé
+            const glossGrad = ctx.createLinearGradient(nearLeft.x, 0, nearRight.x, 0);
+            glossGrad.addColorStop(0, 'rgba(0, 0, 0, 0.24)');
+            glossGrad.addColorStop(0.22, 'rgba(255, 240, 215, 0.06)');
+            glossGrad.addColorStop(0.5, 'rgba(255, 248, 232, 0.26)');
+            glossGrad.addColorStop(0.78, 'rgba(255, 240, 215, 0.06)');
+            glossGrad.addColorStop(1, 'rgba(0, 0, 0, 0.24)');
+            ctx.fillStyle = glossGrad;
+            ctx.fillRect(0, farLeft.y, canvas.width, nearLeft.y - farLeft.y);
+
+            // Joints fins entre les lattes
+            ctx.strokeStyle = 'rgba(58, 30, 12, 0.22)';
+            ctx.lineWidth = 0.8;
+            for (let i = 1; i < numPlanks; i++) {
+                const u = -1 + (2 * i) / numPlanks;
+                const p0 = project3D(u, 0);
+                const p1 = project3D(u, 1);
+                ctx.beginPath();
+                ctx.moveTo(p0.x, p0.y);
+                ctx.lineTo(p1.x, p1.y);
+                ctx.stroke();
+            }
+
+            // Zone d'approche (avant la ligne de faute) + Ligne de faute officielle noire/rouge
+            const foulL = project3D(-1, 0.075);
+            const foulR = project3D(1, 0.075);
+            ctx.strokeStyle = '#1f120b';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(foulL.x, foulL.y);
+            ctx.lineTo(foulR.x, foulR.y);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#e63946';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(foulL.x, foulL.y + 2);
+            ctx.lineTo(foulR.x, foulR.y + 2);
+            ctx.stroke();
+
+            // 7 points de repère proches de la ligne de faute
+            ctx.fillStyle = '#2b160a';
+            const dotUList = [-0.66, -0.44, -0.22, 0, 0.22, 0.44, 0.66];
+            for (const du of dotUList) {
+                const dp = project3D(du, 0.14);
+                ctx.beginPath();
+                ctx.ellipse(dp.x, dp.y, 2.6 * dp.scale, 1.5 * dp.scale, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 7 flèches de visée officielles en V sur la piste
+            const arrowDefs = [
+                { u: -0.66, z: 0.27 },
+                { u: -0.44, z: 0.30 },
+                { u: -0.22, z: 0.33 },
+                { u: 0.00,  z: 0.36 },
+                { u: 0.22,  z: 0.33 },
+                { u: 0.44,  z: 0.30 },
+                { u: 0.66,  z: 0.27 }
+            ];
+            for (const ad of arrowDefs) {
+                const tip = project3D(ad.u, ad.z + 0.032);
+                const baseL = project3D(ad.u - 0.032, ad.z);
+                const baseR = project3D(ad.u + 0.032, ad.z);
+                const notch = project3D(ad.u, ad.z + 0.009);
+                ctx.fillStyle = '#2d160a';
+                ctx.beginPath();
+                ctx.moveTo(tip.x, tip.y);
+                ctx.lineTo(baseL.x, baseL.y);
+                ctx.lineTo(notch.x, notch.y);
+                ctx.lineTo(baseR.x, baseR.y);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // Plage de quilles (pin deck) plus claire au fond
+            const deckNearL = project3D(-1, 0.69);
+            const deckNearR = project3D(1, 0.69);
+            ctx.fillStyle = 'rgba(255, 244, 224, 0.14)';
+            ctx.beginPath();
+            ctx.moveTo(deckNearL.x, deckNearL.y);
+            ctx.lineTo(deckNearR.x, deckNearR.y);
+            ctx.lineTo(farRight.x, farRight.y);
+            ctx.lineTo(farLeft.x, farLeft.y);
+            ctx.closePath();
+            ctx.fill();
+
+            // Reflets verticaux des quilles sur la piste vernie (avant qu'elles ne tombent)
+            for (const p of state.pins) {
+                if (!p.standing) continue;
+                const proj = project3D(p.u, p.z);
+                const refH = 26 * proj.scale;
+                const refW = 11 * proj.scale;
+                const refGrad = ctx.createLinearGradient(0, proj.y, 0, proj.y + refH);
+                refGrad.addColorStop(0, 'rgba(255, 255, 255, 0.26)');
+                refGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                ctx.fillStyle = refGrad;
+                ctx.beginPath();
+                ctx.ellipse(proj.x, proj.y + refH * 0.45, refW * 0.55, refH * 0.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+
+            // 5. Machine / masque de fond de piste réaliste (pinsetter hood + rideau sombre)
+            const hoodTopY = gutterFarL.y - 68;
+            const hoodGrad = ctx.createLinearGradient(0, hoodTopY, 0, gutterFarL.y);
+            hoodGrad.addColorStop(0, '#231d36');
+            hoodGrad.addColorStop(0.5, '#151124');
+            hoodGrad.addColorStop(1, '#090712');
+
+            ctx.fillStyle = hoodGrad;
+            ctx.beginPath();
+            ctx.moveTo(capFarL.x, gutterFarL.y + 2);
+            ctx.lineTo(capFarL.x, hoodTopY + 10);
+            ctx.quadraticCurveTo(capFarL.x, hoodTopY, capFarL.x + 14, hoodTopY);
+            ctx.lineTo(capFarR.x - 14, hoodTopY);
+            ctx.quadraticCurveTo(capFarR.x, hoodTopY, capFarR.x, hoodTopY + 10);
+            ctx.lineTo(capFarR.x, gutterFarR.y + 2);
+            ctx.closePath();
+            ctx.fill();
+
+            // Cavité sombre intérieure derrière les quilles (pit)
+            const pitGrad = ctx.createLinearGradient(0, hoodTopY + 16, 0, farLeft.y);
+            pitGrad.addColorStop(0, '#040308');
+            pitGrad.addColorStop(1, '#110d1f');
+            ctx.fillStyle = pitGrad;
+            ctx.beginPath();
+            ctx.moveTo(gutterFarL.x, farLeft.y);
+            ctx.lineTo(gutterFarL.x, hoodTopY + 18);
+            ctx.lineTo(gutterFarR.x, hoodTopY + 18);
+            ctx.lineTo(gutterFarR.x, farRight.y);
+            ctx.closePath();
+            ctx.fill();
+
+            // Bandeau lumineux d'éclairage des quilles sous le masque
+            ctx.strokeStyle = 'rgba(255, 224, 178, 0.75)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(gutterFarL.x + 2, hoodTopY + 18);
+            ctx.lineTo(gutterFarR.x - 2, hoodTopY + 18);
+            ctx.stroke();
+
+            // 6. Dessin des 10 quilles en 3D volumétrique (triées du fond vers l'avant)
+            const sortedPins = [...state.pins].sort((a, b) => b.z - a.z);
+            for (const p of sortedPins) {
+                if (!p.standing && !p.falling) continue;
+                const proj = project3D(p.u, p.z);
+                const pinH = 66 * proj.scale;
+                const pinW = 22 * proj.scale;
+
+                ctx.save();
+                ctx.translate(proj.x, proj.y);
+                ctx.rotate(p.angle);
+
+                // Ombre de contact au sol (ambiante + portée)
+                ctx.fillStyle = 'rgba(15, 8, 4, 0.55)';
+                ctx.beginPath();
+                ctx.ellipse(1.5 * proj.scale, 1.5 * proj.scale, pinW * 0.55, 3.6 * proj.scale, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Clip à la silhouette exacte de la quille USBC pour un ombrage cylindrique 3D réaliste
+                ctx.save();
+                traceBowlingPinPath(ctx, pinW, pinH);
+                ctx.clip();
+
+                // Dégradé horizontal 3D (lumière venant de haut-gauche, ombre douce à droite)
+                const bodyGrad = ctx.createLinearGradient(-pinW * 0.72, 0, pinW * 0.72, 0);
+                bodyGrad.addColorStop(0, '#cfd4dc');
+                bodyGrad.addColorStop(0.28, '#ffffff');
+                bodyGrad.addColorStop(0.55, '#f5f6f8');
+                bodyGrad.addColorStop(0.82, '#c8ced8');
+                bodyGrad.addColorStop(1, '#9aa2b0');
+                ctx.fillStyle = bodyGrad;
+                ctx.fillRect(-pinW, -pinH * 1.05, pinW * 2, pinH * 1.1);
+
+                // Ombrage vertical léger à la base et sous le col
+                const vertShade = ctx.createLinearGradient(0, -pinH, 0, 0);
+                vertShade.addColorStop(0, 'rgba(255, 255, 255, 0.25)');
+                vertShade.addColorStop(0.26, 'rgba(0, 0, 0, 0.08)');
+                vertShade.addColorStop(0.65, 'rgba(255, 255, 255, 0.05)');
+                vertShade.addColorStop(1, 'rgba(30, 20, 15, 0.28)');
+                ctx.fillStyle = vertShade;
+                ctx.fillRect(-pinW, -pinH * 1.05, pinW * 2, pinH * 1.1);
+
+                // Double anneau rouge incurvé en perspective sur le col de la quille
+                ctx.strokeStyle = '#d90429';
+                ctx.lineWidth = Math.max(1.4, 2.3 * proj.scale);
+                ctx.beginPath();
+                ctx.ellipse(0, -pinH * 0.75, pinW * 0.27, 2.2 * proj.scale, 0, 0, Math.PI);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.ellipse(0, -pinH * 0.69, pinW * 0.28, 2.3 * proj.scale, 0, 0, Math.PI);
+                ctx.stroke();
+
+                // Reflet spéculaire verni sur le flanc gauche de la quille
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+                ctx.beginPath();
+                ctx.ellipse(-pinW * 0.22, -pinH * 0.36, pinW * 0.09, pinH * 0.16, -0.12, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+
+                // Contour fin pour détacher nettement chaque quille
+                traceBowlingPinPath(ctx, pinW, pinH);
+                ctx.strokeStyle = 'rgba(25, 18, 36, 0.55)';
+                ctx.lineWidth = Math.max(0.9, 1.3 * proj.scale);
+                ctx.stroke();
+
+                ctx.restore();
+            }
+
+            // 6. Trajectoire prévisionnelle en perspective 3D pendant la visée
+            if (state.aim.dragging && state.aim.ready && state.currentPlayer === 'manon') {
+                ctx.save();
+                ctx.setLineDash([6, 6]);
+                ctx.strokeStyle = 'rgba(248, 228, 183, 0.85)';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+
+                let simU = state.ball.u;
+                let simZ = state.ball.z;
+                let simVu = state.aim.launchVu;
+                const simVz = state.aim.launchVz;
+                const startProj = project3D(simU, simZ);
+                ctx.moveTo(startProj.x, startProj.y);
+
+                for (let step = 0; step < 26; step++) {
+                    simU += simVu;
+                    simZ += simVz;
+                    simVu += state.aim.spin;
+                    if (simZ > 0.86) break;
+                    const pt = project3D(simU, simZ);
+                    ctx.lineTo(pt.x, pt.y);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 7. Boule de bowling en perspective 3D (rétrécit en s'éloignant)
+            const bProj = project3D(state.ball.u, state.ball.z);
+            const ballR = 23 * bProj.scale;
+
+            ctx.save();
+            // Ombre portée sous la boule
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+            ctx.beginPath();
+            ctx.ellipse(bProj.x + 2 * bProj.scale, bProj.y + ballR * 0.78, ballR * 0.95, ballR * 0.36, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Sphère 3D dégradée
+            const sphereGrad = ctx.createRadialGradient(
+                bProj.x - ballR * 0.32,
+                bProj.y - ballR * 0.35,
+                ballR * 0.12,
+                bProj.x,
+                bProj.y,
+                ballR
+            );
+            if (state.currentPlayer === 'manon') {
+                sphereGrad.addColorStop(0, '#ff9ebb');
+                sphereGrad.addColorStop(0.45, '#ff4d6d');
+                sphereGrad.addColorStop(1, '#7a0c24');
+            } else {
+                sphereGrad.addColorStop(0, '#a8e6ff');
+                sphereGrad.addColorStop(0.45, '#4cc9f0');
+                sphereGrad.addColorStop(1, '#124563');
+            }
+
+            ctx.fillStyle = sphereGrad;
+            ctx.beginPath();
+            ctx.arc(bProj.x, bProj.y, ballR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Trois trous de la boule
+            ctx.fillStyle = 'rgba(10, 8, 20, 0.8)';
+            ctx.beginPath();
+            ctx.arc(bProj.x - ballR * 0.22, bProj.y - ballR * 0.18, ballR * 0.11, 0, Math.PI * 2);
+            ctx.arc(bProj.x + ballR * 0.18, bProj.y - ballR * 0.22, ballR * 0.11, 0, Math.PI * 2);
+            ctx.arc(bProj.x - ballR * 0.02, bProj.y + ballR * 0.14, ballR * 0.12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // 8. Popup événement (STRIKE / SPARE / score du lancer)
+            if (state.eventPopup) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(12, 9, 24, 0.88)';
+                roundRectCanvas(ctx, canvas.width / 2 - 96, 178, 192, 42, 12, true, false);
+                ctx.strokeStyle = '#e6c27a';
+                ctx.lineWidth = 1.5;
+                roundRectCanvas(ctx, canvas.width / 2 - 96, 178, 192, 42, 12, false, true);
+
+                ctx.fillStyle = '#f8e4b7';
+                ctx.font = 'bold 17px Montserrat, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(state.eventPopup, canvas.width / 2, 199);
+                ctx.restore();
+            }
+        }
+
+        function roundRectCanvas(ctx, x, y, w, h, r, fill, stroke) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+            if (fill) ctx.fill();
+            if (stroke) ctx.stroke();
+        }
+
+        function loop() {
+            updatePhysics3D();
+            drawBowlingScene3D();
+            requestAnimationFrame(loop);
+        }
+        loop();
+
+        // --- EXPORT PHOTO 1 : RÉCAPITULATIF DU MATCH (PNG) ---
+        function downloadRecapImage() {
+            const eCanvas = document.getElementById('export-canvas');
+            const eCtx = eCanvas.getContext('2d');
+
+            const bgGrad = eCtx.createLinearGradient(0, 0, 1080, 1450);
+            bgGrad.addColorStop(0, '#1f1635');
+            bgGrad.addColorStop(1, '#0c0918');
+            eCtx.fillStyle = bgGrad;
+            eCtx.fillRect(0, 0, 1080, 1450);
+
+            eCtx.strokeStyle = '#e6c27a';
+            eCtx.lineWidth = 5;
+            roundRectCanvas(eCtx, 60, 70, 960, 1310, 40, false, true);
+
+            eCtx.fillStyle = '#e6c27a';
+            eCtx.font = 'bold 28px Montserrat, sans-serif';
+            eCtx.textAlign = 'center';
+            eCtx.fillText("CALENDRIER DE L'AVENT • CASE N°2", 540, 155);
+
+            eCtx.fillStyle = '#ffffff';
+            eCtx.font = 'bold 64px Georgia, serif';
+            eCtx.fillText('🎳 Récapitulatif Bowling', 540, 240);
+
+            const finalManon = calculateBowlingScore(state.manonFrames);
+            const finalTim = calculateBowlingScore(state.timFrames);
+
+            // Badge victoire
+            eCtx.fillStyle = 'rgba(255, 77, 109, 0.22)';
+            roundRectCanvas(eCtx, 250, 285, 580, 58, 28, true, false);
+            eCtx.fillStyle = '#ffccd5';
+            eCtx.font = 'bold 28px Montserrat, sans-serif';
+            eCtx.fillText(`🏆 Victoire de Manon (${finalManon} à ${finalTim})`, 540, 323);
+
+            // Gros scores Manon vs Tim
+            eCtx.fillStyle = '#b8b8c7';
+            eCtx.font = '600 30px Montserrat, sans-serif';
+            eCtx.fillText('MANON', 310, 420);
+            eCtx.fillText('TIM', 770, 420);
+
+            eCtx.fillStyle = '#e6c27a';
+            eCtx.font = 'bold 92px Montserrat, sans-serif';
+            eCtx.fillText(String(finalManon), 310, 515);
+
+            eCtx.fillStyle = '#ffffff';
+            eCtx.fillText(String(finalTim), 770, 515);
+
+            eCtx.fillStyle = '#b8b8c7';
+            eCtx.font = 'bold 36px Montserrat, sans-serif';
+            eCtx.fillText('VS', 540, 495);
+
+            // Dessin des deux feuilles de match (5 manches)
+            drawExportScoreSheet(eCtx, 'Feuille de match — Manon', state.manonFrames, 100, 595);
+            drawExportScoreSheet(eCtx, 'Feuille de match — Tim', state.timFrames, 100, 910);
+
+            // Pied de page
+            eCtx.fillStyle = 'rgba(230, 194, 122, 0.12)';
+            roundRectCanvas(eCtx, 120, 1245, 840, 85, 24, true, false);
+            eCtx.fillStyle = '#f8e4b7';
+            eCtx.font = 'bold 28px Montserrat, sans-serif';
+            eCtx.textAlign = 'center';
+            eCtx.fillText('✨ DUEL DU 2 DÉCEMBRE • M + T ✨', 540, 1297);
+
+            const link = document.createElement('a');
+            link.download = 'Recap-Bowling-Manon-vs-Tim.png';
+            link.href = eCanvas.toDataURL('image/png');
+            link.click();
+        }
+
+        function drawExportScoreSheet(eCtx, title, frames, startX, startY) {
+            eCtx.textAlign = 'left';
+            eCtx.fillStyle = '#f8e4b7';
+            eCtx.font = 'bold 28px Montserrat, sans-serif';
+            eCtx.fillText(title, startX, startY);
+
+            const boxW = 172;
+            const boxH = 195;
+            const gap = 5;
+            const topY = startY + 22;
+
+            for (let i = 0; i < NUM_FRAMES; i++) {
+                const x = startX + i * (boxW + gap);
+                eCtx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+                roundRectCanvas(eCtx, x, topY, boxW, boxH, 14, true, false);
+                eCtx.strokeStyle = 'rgba(230, 194, 122, 0.45)';
+                eCtx.lineWidth = 2;
+                roundRectCanvas(eCtx, x, topY, boxW, boxH, 14, false, true);
+
+                // Numéro de manche
+                eCtx.textAlign = 'center';
+                eCtx.fillStyle = '#b8b8c7';
+                eCtx.font = 'bold 22px Montserrat, sans-serif';
+                eCtx.fillText(`Manche ${i + 1}`, x + boxW / 2, topY + 32);
+
+                // Lancer(s)
+                const marks = formatFrameRollsDisplay(i, frames[i].rolls);
+                eCtx.fillStyle = '#ffffff';
+                eCtx.font = 'bold 30px Montserrat, sans-serif';
+                eCtx.fillText(marks.filter(Boolean).join('  |  ') || '-', x + boxW / 2, topY + 95);
+
+                // Score cumulé
+                eCtx.fillStyle = '#e6c27a';
+                eCtx.font = 'bold 40px Montserrat, sans-serif';
+                eCtx.fillText(frames[i].score !== null ? String(frames[i].score) : '', x + boxW / 2, topY + 162);
+            }
+        }
+
+        // --- EXPORT PHOTO 2 : TICKET CADEAU BOWLING (PNG) ---
+        function downloadTicketImage() {
+            const tCanvas = document.getElementById('export-canvas');
+            const tCtx = tCanvas.getContext('2d');
+
+            const bgGrad = tCtx.createLinearGradient(0, 0, 1080, 1450);
+            bgGrad.addColorStop(0, '#1f1635');
+            bgGrad.addColorStop(1, '#0c0918');
+            tCtx.fillStyle = bgGrad;
+            tCtx.fillRect(0, 0, 1080, 1450);
+
+            tCtx.strokeStyle = '#e6c27a';
+            tCtx.lineWidth = 6;
+            roundRectCanvas(tCtx, 70, 90, 940, 1270, 45, false, true);
+
+            tCtx.fillStyle = 'rgba(230, 194, 122, 0.12)';
+            roundRectCanvas(tCtx, 73, 93, 934, 340, 42, true, false);
+
+            tCtx.fillStyle = '#e6c27a';
+            tCtx.font = 'bold 28px Montserrat, sans-serif';
+            tCtx.textAlign = 'center';
+            tCtx.fillText("CALENDRIER DE L'AVENT • CASE N°2", 540, 185);
+
+            tCtx.fillStyle = '#ffffff';
+            tCtx.font = 'bold 68px Georgia, serif';
+            tCtx.fillText('🎳 Soirée Bowling', 540, 285);
+            tCtx.fillStyle = '#f8e4b7';
+            tCtx.font = 'italic 54px Georgia, serif';
+            tCtx.fillText('en Amoureux', 540, 355);
+
+            tCtx.save();
+            tCtx.setLineDash([18, 14]);
+            tCtx.strokeStyle = 'rgba(230, 194, 122, 0.6)';
+            tCtx.lineWidth = 4;
+            tCtx.beginPath();
+            tCtx.moveTo(110, 455);
+            tCtx.lineTo(970, 455);
+            tCtx.stroke();
+            tCtx.restore();
+
+            tCtx.fillStyle = '#141024';
+            tCtx.beginPath();
+            tCtx.arc(70, 455, 32, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            tCtx.beginPath();
+            tCtx.arc(1010, 455, 32, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            const details = [
+                { label: 'BÉNÉFICIAIRE', value: 'Manon & Tim ❤️' },
+                { label: 'AU PROGRAMME', value: 'Bowling, fous rires et tout ce que tu voudras' },
+                { label: 'QUAND ?', value: 'Le soir de ton choix' },
+                { label: 'CODE PROMO', value: 'STRIKE-224' }
+            ];
+
+            let yPos = 580;
+            details.forEach(item => {
+                tCtx.textAlign = 'left';
+                tCtx.fillStyle = '#b8b8c7';
+                tCtx.font = '600 28px Montserrat, sans-serif';
+                tCtx.fillText(item.label, 140, yPos);
+
+                tCtx.fillStyle = '#ffffff';
+                tCtx.font = 'bold 40px Montserrat, sans-serif';
+                tCtx.fillText(item.value, 140, yPos + 52);
+
+                yPos += 165;
+            });
+
+            tCtx.fillStyle = 'rgba(255, 77, 109, 0.15)';
+            roundRectCanvas(tCtx, 130, 1210, 820, 95, 25, true, false);
+
+            tCtx.textAlign = 'center';
+            tCtx.fillStyle = '#f8e4b7';
+            tCtx.font = 'bold 30px Montserrat, sans-serif';
+            tCtx.fillText('✨ BON VALABLE À 100% • M + T ✨', 540, 1268);
+
+            const link = document.createElement('a');
+            link.download = 'Ticket-Cadeau-Bowling-Case2.png';
+            link.href = tCanvas.toDataURL('image/png');
+            link.click();
+        }
+    </script>
+</body>
+</html>
