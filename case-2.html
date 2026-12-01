@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calendrier de l'Avent - Case N°2</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f0c1d;
+            --bg-card: rgba(255, 255, 255, 0.06);
+            --gold: #e6c27a;
+            --gold-light: #f8e4b7;
+            --accent: #ff4d6d;
+            --text-main: #f8f9fa;
+            --text-muted: #b8b8c7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: radial-gradient(circle at top, #1f1635 0%, var(--bg-dark) 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Particules d'arrière-plan */
+        .particles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            background: var(--gold);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* Gestion des écrans */
+        .screen {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 480px;
+            padding: 24px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            animation: fadeIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- ÉCRAN 1 : DÉMARRAGE --- */
+        .badge-day {
+            display: inline-block;
+            padding: 6px 16px;
+            border: 1px solid var(--gold);
+            border-radius: 50px;
+            color: var(--gold);
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            background: rgba(230, 194, 122, 0.1);
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.6rem;
+            font-weight: 700;
+            line-height: 1.15;
+            color: var(--gold-light);
+            margin-bottom: 16px;
+        }
+
+        .intro-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 24px 20px;
+            margin-bottom: 30px;
+            width: 100%;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        .intro-card p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .intro-card p:last-child {
+            margin-bottom: 0;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        .info-pills {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            background: rgba(255,255,255,0.08);
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: var(--gold-light);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold) 0%, #c89d4c 100%);
+            color: #141024;
+            border: none;
+            padding: 16px 34px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(230, 194, 122, 0.35);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.96);
+        }
+
+        /* --- ÉCRAN 2 : VIDÉO --- */
+        #screen-video {
+            padding: 0;
+            max-width: 100%;
+            height: 100vh;
+            background: #000;
+            justify-content: center;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            max-height: 100vh;
+            object-fit: contain;
+        }
+
+        .btn-skip {
+            position: absolute;
+            bottom: 24px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(6px);
+            color: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        /* --- ÉCRAN 3 : RÉCAP & TICKET CADEAU --- */
+        .recap-header {
+            margin-bottom: 20px;
+        }
+
+        .recap-header h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.3rem;
+            color: var(--gold-light);
+            margin-bottom: 8px;
+        }
+
+        .recap-text {
+            font-size: 0.92rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        /* Design du Ticket Cadeau */
+        .ticket-container {
+            width: 100%;
+            background: linear-gradient(145deg, #1e1836 0%, #141026 100%);
+            border: 1.5px solid var(--gold);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+            margin-bottom: 22px;
+            text-align: left;
+        }
+
+        .ticket-top {
+            padding: 22px 22px 18px;
+            background: linear-gradient(90deg, rgba(230, 194, 122, 0.15) 0%, rgba(255, 77, 109, 0.1) 100%);
+            border-bottom: 2px dashed rgba(230, 194, 122, 0.35);
+            position: relative;
+        }
+
+        /* Encoches latérales façon billet */
+        .ticket-top::before, .ticket-top::after {
+            content: '';
+            position: absolute;
+            bottom: -11px;
+            width: 20px;
+            height: 20px;
+            background: #141024;
+            border-radius: 50%;
+            border: 1.5px solid var(--gold);
+        }
+        .ticket-top::before { left: -12px; }
+        .ticket-top::after { right: -12px; }
+
+        .ticket-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gold);
+            font-weight: 600;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .ticket-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.1;
+        }
+
+        .ticket-body {
+            padding: 20px 22px;
+        }
+
+        .ticket-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+        }
+
+        .ticket-row span:first-child {
+            color: var(--text-muted);
+        }
+
+        .ticket-row span:last-child {
+            color: #fff;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .ticket-footer {
+            background: rgba(230, 194, 122, 0.08);
+            padding: 12px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: var(--gold-light);
+        }
+
+        /* Bouton téléchargement */
+        .btn-download {
+            width: 100%;
+            background: linear-gradient(135deg, #ff4d6d 0%, #c9184a 100%);
+            color: #fff;
+            border: none;
+            padding: 15px 24px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 77, 109, 0.35);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.2s;
+            margin-bottom: 12px;
+        }
+
+        .btn-download:active {
+            transform: scale(0.97);
+        }
+
+        .hint-save {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .btn-replay {
+            margin-top: 20px;
+            background: transparent;
+            border: none;
+            color: var(--gold);
+            font-size: 0.8rem;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="particles" id="particles"></div>
+
+    <!-- ==========================================
+         ÉCRAN 1 : PAGE DE DÉMARRAGE (OPENING)
+    =========================================== -->
+    <section id="screen-start" class="screen active">
+        <span class="badge-day">2 Décembre • Case N°2</span>
+        <h1>Une surprise se cache ici...</h1>
+        
+        <div class="intro-card">
+            <p>Bienvenue dans la deuxième case de ton calendrier. Avant de découvrir ce qui t'attend aujourd'hui, installe-toi confortablement.</p>
+            <p>Assure-toi d'avoir le son activé pour profiter pleinement de ce petit moment rien que pour nous.</p>
+            <div class="info-pills">
+                <span class="pill">🔊 Son activé</span>
+                <span class="pill">❤️ M + T</span>
+                <span class="pill">✨ Surprise</span>
+            </div>
+        </div>
+
+        <button class="btn-primary" onclick="startExperience()">
+            <span>Ouvrir la case n°2</span>
+            <span>▶</span>
+        </button>
+    </section>
+
+    <!-- ==========================================
+         ÉCRAN 2 : LECTURE VIDÉO AUTOMATIQUE
+    =========================================== -->
+    <section id="screen-video" class="screen">
+        <div class="video-wrapper">
+            <!-- REMPLACE "video-case-2.mp4" PAR LE NOM DE TON FICHIER VIDÉO -->
+            <video id="surprise-video" playsinline preload="auto">
+                <source src="video-case-2.mp4" type="video/mp4">
+                Ton navigateur ne supporte pas la lecture de vidéos.
+            </video>
+            <button class="btn-skip" onclick="endVideo()">Passer la vidéo ⏭</button>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         ÉCRAN 3 : RÉCAPITULATIF & TICKET CADEAU
+    =========================================== -->
+    <section id="screen-recap" class="screen">
+        <div class="recap-header">
+            <span class="badge-day">Cadeau Débloqué ✨</span>
+            <h2>Soirée Bowling en Amoureux</h2>
+        </div>
+
+        <p class="recap-text">
+            Parce que les meilleurs moments sont ceux qu'on partage à deux : prépare ton meilleur lancer, ce soir-là c'est toi la star de la piste (même si je compte bien gagner) !
+        </p>
+
+        <!-- Ticket Visuel -->
+        <div class="ticket-container" id="ticket-visual">
+            <div class="ticket-top">
+                <span class="ticket-label">Bon pour une soirée • Case N°2</span>
+                <div class="ticket-title">🎳 Bowling & Complicité</div>
+            </div>
+            <div class="ticket-body">
+                <div class="ticket-row">
+                    <span>Pour :</span>
+                    <span>Ma moitié ❤️</span>
+                </div>
+                <div class="ticket-row">
+                    <span>Programme :</span>
+                    <span>Parties de bowling + Verre / Snack</span>
+                </div>
+                <div class="ticket-row">
+                    <span>Date :</span>
+                    <span>Quand tu veux (100% flexible)</span>
+                </div>
+                <div class="ticket-row">
+                    <span>Code :</span>
+                    <span>STRIKE-224</span>
+                </div>
+            </div>
+            <div class="ticket-footer">
+                <span>VALABLE À TOUT MOMENT</span>
+                <span>M + T ✨</span>
+            </div>
+        </div>
+
+        <!-- Bouton pour générer et télécharger le ticket en image PNG -->
+        <button class="btn-download" onclick="downloadTicketImage()">
+            <span>📸 Enregistrer mon ticket cadeau</span>
+        </button>
+        <p class="hint-save">Télécharge l'image directement dans ta galerie photo</p>
+
+        <button class="btn-replay" onclick="replayVideo()">Revoir la vidéo</button>
+    </section>
+
+    <!-- Canvas caché pour générer l'image haute définition du ticket -->
+    <canvas id="ticket-canvas" width="1080" height="1450" style="display:none;"></canvas>
+
+    <script>
+        // Génération des petites particules dorées en fond
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 20; i++) {
+            const p = document.createElement('div');
+            p.classList.add('particle');
+            const size = Math.random() * 5 + 2 + 'px';
+            p.style.width = size;
+            p.style.height = size;
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.animationDuration = (Math.random() * 8 + 6) + 's';
+            p.style.animationDelay = (Math.random() * 5) + 's';
+            particlesContainer.appendChild(p);
+        }
+
+        const screenStart = document.getElementById('screen-start');
+        const screenVideo = document.getElementById('screen-video');
+        const screenRecap = document.getElementById('screen-recap');
+        const video = document.getElementById('surprise-video');
+
+        // 1. Démarrer l'expérience et lancer la vidéo avec le son
+        function startExperience() {
+            screenStart.classList.remove('active');
+            screenVideo.classList.add('active');
+            
+            video.currentTime = 0;
+            video.play().catch(error => {
+                console.log("Lecture auto bloquée, affichage des contrôles :", error);
+                video.setAttribute("controls", "controls");
+            });
+        }
+
+        // 2. Détection automatique de la fin de la vidéo
+        video.addEventListener('ended', () => {
+            endVideo();
+        });
+
+        // Fonction de transition vers le récapitulatif
+        function endVideo() {
+            video.pause();
+            screenVideo.classList.remove('active');
+            screenRecap.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Revoir la vidéo
+        function replayVideo() {
+            screenRecap.classList.remove('active');
+            screenVideo.classList.add('active');
+            video.currentTime = 0;
+            video.play();
+        }
+
+        // 3. Génération du ticket en image haute qualité (PNG) téléchargeable
+        function downloadTicketImage() {
+            const canvas = document.getElementById('ticket-canvas');
+            const ctx = canvas.getContext('2d');
+
+            // Fond principal dégradé
+            const bgGrad = ctx.createLinearGradient(0, 0, 1080, 1450);
+            bgGrad.addColorStop(0, '#1f1635');
+            bgGrad.addColorStop(1, '#0f0c1d');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, 1080, 1450);
+
+            // Cadre doré extérieur
+            ctx.strokeStyle = '#e6c27a';
+            ctx.lineWidth = 6;
+            roundRect(ctx, 70, 90, 940, 1270, 45, false, true);
+
+            // En-tête du ticket
+            ctx.fillStyle = 'rgba(230, 194, 122, 0.12)';
+            roundRect(ctx, 73, 93, 934, 340, 42, true, false);
+
+            // Badge haut
+            ctx.fillStyle = '#e6c27a';
+            ctx.font = 'bold 28px Montserrat, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('CALENDRIER DE L\'AVENT • CASE N°2', 540, 185);
+
+            // Titre principal
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 68px Georgia, serif';
+            ctx.fillText('🎳 Soirée Bowling', 540, 285);
+            ctx.fillStyle = '#f8e4b7';
+            ctx.font = 'italic 54px Georgia, serif';
+            ctx.fillText('en Amoureux', 540, 355);
+
+            // Ligne pointillée de séparation
+            ctx.save();
+            ctx.setLineDash([18, 14]);
+            ctx.strokeStyle = 'rgba(230, 194, 122, 0.6)';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(110, 455);
+            ctx.lineTo(970, 455);
+            ctx.stroke();
+            ctx.restore();
+
+            // Encoches latérales du billet
+            ctx.fillStyle = '#141024';
+            ctx.beginPath();
+            ctx.arc(70, 455, 32, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(1010, 455, 32, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Détails du ticket
+            const details = [
+                { label: 'BÉNÉFICIAIRE', value: 'Toi & Moi ❤️' },
+                { label: 'AU PROGRAMME', value: 'Strikes, fou rires & verre' },
+                { label: 'QUAND ?', value: 'Le soir de ton choix' },
+                { label: 'CODE PROMO', value: 'STRIKE-224' }
+            ];
+
+            let yPos = 580;
+            details.forEach(item => {
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#b8b8c7';
+                ctx.font = '600 28px Montserrat, sans-serif';
+                ctx.fillText(item.label, 140, yPos);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 40px Montserrat, sans-serif';
+                ctx.fillText(item.value, 140, yPos + 52);
+
+                yPos += 165;
+            });
+
+            // Pied de ticket
+            ctx.fillStyle = 'rgba(255, 77, 109, 0.15)';
+            roundRect(ctx, 130, 1210, 820, 95, 25, true, false);
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#f8e4b7';
+            ctx.font = 'bold 30px Montserrat, sans-serif';
+            ctx.fillText('✨ BON VALABLE À 100% • M + T ✨', 540, 1268);
+
+            // Déclenchement du téléchargement
+            const link = document.createElement('a');
+            link.download = 'Ticket-Cadeau-Bowling-Case2.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // Utilitaire rectangles arrondis sur Canvas
+        function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+            if (fill) ctx.fill();
+            if (stroke) ctx.stroke();
+        }
+    </script>
+</body>
+</html>
